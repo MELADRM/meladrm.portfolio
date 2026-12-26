@@ -59,11 +59,12 @@ const CONTENT = {
 
 
   /* ---------- PROJECTS ----------
-     smallPicture: shown beside the menu, and in the list on phones.
+     smallPicture: the picture beside the project in the list.
      pictures:     real screenshots, shown when the project is open.
                    Example:  pictures: [["Home page", "images/my-home.png"], ["Login", "images/my-login.png"]],
      drawing:      the interactive drawings I made: "traffic", "company", "iot" or "jordan".
                    If you add pictures, they are shown instead of the drawing.
+     tools:        write the names with commas. The logos appear by themselves.
      link:         the code on GitHub. Delete the line if there is none.
      demo:         a working website. Delete the line if there is none.
   */
