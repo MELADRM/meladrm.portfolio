@@ -52,14 +52,15 @@ const CONTENT = {
       points: [
         "GPA 3.28 / 4.00.",
         "Courses include machine learning, operating systems, data mining and business intelligence, statistical analysis and software project management.",
-        "Graduation project: Smart Traffic and Parking Monitoring.",
+        "Graduation project (in progress): Smart Traffic and Parking Monitoring.",
       ],
     },
   ],
 
 
   /* ---------- PROJECTS ----------
-     smallPicture: the picture beside the project in the list.
+     status:       a small label on the card, like "In progress". Delete the line when it is finished.
+     picture:      the picture on the card.
      pictures:     real screenshots, shown when the project is open.
                    Example:  pictures: [["Home page", "images/my-home.png"], ["Login", "images/my-login.png"]],
      drawing:      the interactive drawings I made: "traffic", "company", "iot" or "jordan".
@@ -71,6 +72,7 @@ const CONTENT = {
   projects: [
     {
       title: "Smart Traffic and Parking Monitoring",
+      status: "In progress",
       type: "Graduation project, 2026",
       role: "Backend and DevOps, team of four. Oct 2026 – present.",
       summary: "Finds vehicles in video and turns them into live traffic and parking information.",
@@ -81,7 +83,7 @@ const CONTENT = {
         ["Serve the data", "FastAPI and Flask store and send it."],
         ["Show it", "A web dashboard on Azure."],
       ],
-      smallPicture: "images/thumb-traffic.webp",
+      picture: "images/thumb-traffic.webp",
       drawing: "traffic",
     },
     {
@@ -95,7 +97,7 @@ const CONTENT = {
         ["No double bookings", "A taken time is refused."],
         ["A helpful answer", "It suggests the next free time that day."],
       ],
-      smallPicture: "images/booking-home.webp",
+      picture: "images/booking-home.webp",
       pictures: [
         ["Home page", "images/booking-home.webp"],
         ["Customer", "images/booking-calendar.webp"],
@@ -116,7 +118,7 @@ const CONTENT = {
         ["Hibernate", "Turns Java objects into table rows."],
         ["MySQL", "Keeps the company’s records."],
       ],
-      smallPicture: "images/thumb-company.webp",
+      picture: "images/thumb-company.webp",
       drawing: "company",
     },
     {
@@ -130,7 +132,7 @@ const CONTENT = {
         ["Learn what is normal", "Scikit-learn studies the pattern."],
         ["Spot what is not", "Unusual readings are marked."],
       ],
-      smallPicture: "images/thumb-iot.webp",
+      picture: "images/thumb-iot.webp",
       drawing: "iot",
     },
     {
@@ -144,7 +146,7 @@ const CONTENT = {
         ["Compare", "Seaborn shows how pairs move together."],
         ["Fit a line", "Linear regression measures the link."],
       ],
-      smallPicture: "images/thumb-jordan.webp",
+      picture: "images/thumb-jordan.webp",
       drawing: "jordan",
     },
   ],
