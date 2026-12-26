@@ -1,25 +1,16 @@
-# Melad Mustafabadran's portfolio
+# Portfolio
 
-Live address: https://meladrm.github.io
+My personal website: my projects, experience, education and skills.
 
-## Change something
+Built with plain HTML, CSS and JavaScript, without a framework. The background and the small drawings are made with Canvas, and the soft scrolling uses [Lenis](https://github.com/darkroomengineering/lenis).
 
-| I want to change | File |
+| File | What it does |
 | --- | --- |
-| Any text, project, skill, job or link | `content.js` |
-| A picture | put it in `images/`, then write its name in `content.js` |
-| The colors | the first line of `style.css` |
+| `content.js` | All the text, projects, skills and links |
+| `design.js` | Builds the page and runs the animations |
+| `style.css` | Colors and layout |
+| `icons.js` | Technology logos |
+| `images/` | Photo and project pictures |
 
-You don't need to touch the other files.
-
-On GitHub: open `content.js`, press the pencil, change the text, press **Commit changes**. The site updates in a few minutes.
-If the page shows "There is a small mistake in content.js", a comma or a quote is missing. Undo the last change.
-
-To see it on your computer first, open `index.html` in your browser.
-
-## Put it online the first time
-
-1. On GitHub, create a new **public** repository named `meladrm.github.io`.
-2. Press **uploading an existing file**, then drag in everything from this folder, including the `images` folder. Press **Commit changes**.
-3. Open **Settings > Pages**. Under **Branch** choose `main` and `/ (root)`, then press **Save**.
-4. Wait a few minutes and open https://meladrm.github.io
+**Melad Mustafabadran**, junior software developer
+[LinkedIn](https://www.linkedin.com/in/meladmustafabadran/) · meladrbbadran@gmail.com
