@@ -3,6 +3,7 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)]
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
 let mx=0,my=0,shapeNow='about'
+let hold=()=>{}
 const vis={},loops=[]   // vis: which project demos are open and on screen. loops: run every frame
 
 /* ---------- put the information from content.js on the page ---------- */
@@ -22,14 +23,35 @@ company:['<svg id="stack" viewBox="0 0 900 640"></svg>','<button class="btn sm" 
 iot:['<canvas id="sens" role="img" aria-label="Three simulated sensor readings"></canvas>','<button class="btn sm" id="fault">Cause a problem</button><p id="is" aria-live="polite">Simulated live readings.</p>'],
 jordan:['<svg id="fit"></svg>','<button class="btn sm on" data-f="0">Inflation</button><button class="btn sm" data-f="1">Interest rate</button><button class="btn sm" data-f="2">Unemployment</button><p>Drag any point. Sample points, not the real data.</p>']}
 const P=C.projects.map((p,i)=>({...p,id:'project-'+(i+1),pics:p.pictures&&p.pictures.length?p.pictures:null})),uses=n=>P.some(p=>!p.pics&&p.drawing===n)
-const small=p=>p.smallPicture||(p.pics?p.pics[0][1]:''),img=(p,at='')=>small(p)?`<img ${at} src="${x(small(p))}" alt="">`:`<img ${at} src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">`
+const pic=p=>p.picture||p.smallPicture||(p.pics?p.pics[0][1]:''),tag=p=>p.status?`<span class="st">${x(p.status)}</span>`:''
 const stage=p=>p.pics?`<div class="stage"><div class="view pics"><img src="${x(p.pics[0][1])}" alt="${x(p.title+': '+p.pics[0][0])}"></div>${p.pics.length>1?`<div class="bar">${p.pics.map((q,i)=>`<button class="btn sm${i?'':' on'}" data-shot="${x(q[1])}">${x(q[0])}</button>`).join('')}</div>`:''}</div>`:DRAW[p.drawing]?`<div class="stage"><div class="view">${DRAW[p.drawing][0]}</div><div class="bar">${DRAW[p.drawing][1]}</div></div>`:''
 const tools=p=>p.tools.split(/,\s*/).map(t=>{const k=t.replace(/\s\d.*$/,'').split('/')[0];return `<span>${ICONS[k]||''}${x(t)}</span>`}).join('')
-$('#list').innerHTML=P.map(p=>`<div class="pr" id="${p.id}"><h3><button class="hd" aria-expanded="false" aria-controls="b-${p.id}">${img(p)}<strong>${x(p.title)}</strong><em>${x(p.type)}</em><span class="ds">${x(p.summary)}</span><span class="tl">${tools(p)}</span><i></i></button></h3><div class="bd" id="b-${p.id}"><div>
-<p class="role">${x(p.role)}</p>${stage(p)}
-<ol class="how">${(p.steps||[]).map(h=>`<li><b>${x(h[0])}</b>${x(h[1])}</li>`).join('')}</ol>${p.demo||p.link?`<div class="ft">${p.demo?`<a class="btn sm on" href="${x(p.demo)}">Open the site</a> `:''}${p.link?`<a class="btn sm" href="${x(p.link)}">Code on GitHub</a>`:''}</div>`:''}</div></div></div>`).join('')
-$$('.hd').forEach(b=>b.onclick=()=>{const r=b.closest('.pr'),o=r.classList.toggle('op');b.setAttribute('aria-expanded',o);see()})
-const see=()=>P.forEach(p=>{const e=document.getElementById(p.id),r=e.getBoundingClientRect();vis[p.pics?p.id:p.drawing]=e.classList.contains('op')&&r.bottom>0&&r.top<innerHeight})
+
+/* ---------- projects: a deck of cards. The front card opens the full project in a window ---------- */
+{const n=P.length,K=['var(--ac)','var(--c2)','var(--c3)'],ar=d=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`
+$('#list').innerHTML=`<div class="deck">${P.map((p,i)=>`<button class="cd" data-o="${i}" style="--k:${K[i%3]}" aria-label="Open ${x(p.title)}${p.status?', '+x(p.status):''}"><span class="im">${pic(p)?`<img src="${x(pic(p))}" alt="" draggable="false">`:''}${tag(p)}</span><span class="tx"><em>${x(p.type)}</em><strong>${x(p.title)}</strong><span class="ds">${x(p.summary)}</span><span class="tl">${tools(p)}</span></span></button>`).join('')}</div>
+<div class="nv"${n<2?' hidden':''}><button class="ar" aria-label="Previous project">${ar('M12 4 6 10l6 6')}</button><span class="cnt" aria-live="polite"></span><button class="ar" aria-label="Next project">${ar('M8 4l6 6-6 6')}</button></div>
+<div id="more" hidden>${P.map(p=>`<div id="${p.id}"><p class="role">${x(p.role)}</p>${stage(p)}
+<ol class="how">${(p.steps||[]).map(h=>`<li><b>${x(h[0])}</b>${x(h[1])}</li>`).join('')}</ol>${p.demo||p.link?`<div class="ft">${p.demo?`<a class="btn sm on" href="${x(p.demo)}">Open the site</a> `:''}${p.link?`<a class="btn sm" href="${x(p.link)}">Code on GitHub</a>`:''}</div>`:''}</div>`).join('')}</div>`
+const deck=$('.deck'),cs=$$('.cd'),num=$('.cnt');let c=0,x0=null,dx=0,moved=false
+const draw=()=>{cs.forEach((q,i)=>{let o=((i-c)%n+n)%n;if(o>n/2)o-=n;const f=o+dx/620,a=Math.abs(f),near=Math.abs(o)<2;q.style.transform=`translateX(${f*47}%) translateZ(${-a*200}px) rotateY(${f*-25}deg)`;q.style.opacity=near?1:0;q.style.visibility=near?'':'hidden';q.style.filter=o?'brightness(.7)':'';q.style.zIndex=9-Math.abs(o);q.tabIndex=o?-1:0;q.setAttribute('aria-hidden',!!o)});num.textContent=`${c+1} / ${n}`}
+const to=i=>{c=((i%n)+n)%n;draw()}
+// every card is as tall as the longest one needs, so no text is ever cut
+const size=()=>{const w=cs[0].offsetWidth;if(!w)return;deck.style.height=Math.ceil(Math.max(...cs.map(q=>$('.tx',q).offsetHeight))+Math.max(165,Math.min(w*.62,innerHeight*.36)))+'px'}
+new ResizeObserver(size).observe(deck);document.fonts&&document.fonts.ready.then(size);addEventListener('resize',size)
+$$('.nv .ar').forEach((b,i)=>b.onclick=()=>to(c+(i?1:-1)))
+deck.addEventListener('pointerdown',v=>{if(v.button||!v.isPrimary)return;x0=v.clientX;dx=0;moved=false});deck.addEventListener('dragstart',v=>v.preventDefault())
+addEventListener('pointermove',v=>{if(x0===null||!v.isPrimary)return;dx=v.clientX-x0;if(Math.abs(dx)>7){moved=true;draw()}})
+const end=turn=>{if(x0===null)return;const g=dx;x0=null;dx=0;if(turn&&Math.abs(g)>40)c=((c+(g<0?1:-1))%n+n)%n;if(moved)draw();setTimeout(()=>moved=false,40)};addEventListener('pointerup',()=>end(true));addEventListener('pointercancel',()=>end(false))
+deck.addEventListener('click',v=>{const b=v.target.closest('.cd');if(moved||!b)return;+b.dataset.o===c?open(c):to(+b.dataset.o)})
+deck.addEventListener('keydown',v=>{const g={ArrowLeft:-1,ArrowRight:1}[v.key];if(g){v.preventDefault();to(c+g);cs[c].focus({preventScroll:true})}});draw();size()
+
+// the window with the full project. The phone's Back button closes it too
+document.body.insertAdjacentHTML('beforeend','<dialog id="win" aria-labelledby="wt" data-lenis-prevent><header><span></span><button class="btn sm" id="wx">Close</button></header><div class="in"><h3 id="wt"></h3><p class="su"></p><div class="tl"></div><div class="slot"></div></div></dialog>')
+const win=$('#win');let now=null
+const open=i=>{const p=P[i];now=p;$('header span',win).innerHTML=x(p.type)+tag(p);$('#wt').textContent=p.title;$('.su',win).textContent=p.summary;$('.tl',win).innerHTML=tools(p);$('.slot',win).append(document.getElementById(p.id));win.showModal();win.scrollTop=0;hold(true);vis[p.pics?p.id:p.drawing]=true;try{history.pushState({project:1},'')}catch{}}
+win.addEventListener('close',()=>{if(!now)return;vis[now.pics?now.id:now.drawing]=false;$('#more').append(document.getElementById(now.id));now=null;hold(false);if(history.state&&history.state.project)history.back()})
+addEventListener('popstate',()=>win.open&&win.close());$('#wx').onclick=()=>win.close();win.addEventListener('click',v=>v.target===win&&win.close())}
 $$('[data-shot]').forEach(b=>b.onclick=()=>{const s=b.closest('.stage'),m=$('.view img',s);$$('[data-shot]',s).forEach(y=>y.classList.toggle('on',y===b));m.src=b.dataset.shot;m.alt=b.textContent})
 $('#copy').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(C.email);b.textContent='Copied'}catch{getSelection().selectAllChildren($('#mail'));b.textContent='Selected, press Ctrl+C'}setTimeout(()=>b.textContent='Copy email',2200)}
 
@@ -148,14 +170,15 @@ loops.push(t=>{if(!cv.clientWidth||scrollY<innerHeight*.3||cv.getBoundingClientR
 
 /* ---------- soft scrolling, curved edges and the menu ---------- */
 const lenis=!calm&&self.Lenis?new Lenis({lerp:.085,wheelMultiplier:.95}):null
-const secs=['about','experience','education','projects','skills','contact'];let act=null,lock=''
+const secs=['about','experience','education','projects','skills','contact'];hold=on=>{document.documentElement.classList.toggle('held',on);lenis&&(on?lenis.stop():lenis.start())}
+let act=null,lock=''
 const home=$('#home'),intro=$('.intro'),sys=$('#art');let tx=0,ty=0
 const place=()=>{const h=innerHeight,y=scrollY
  $$('[data-c]').forEach(e=>{const p=e.parentElement,k=Math.max(0,Math.min(1,p.getBoundingClientRect().top/h));p.style.setProperty('--k',calm?0:Math.sin(k*Math.PI).toFixed(4));p.style.setProperty('--m',calm?0:k.toFixed(4))})
  if(!calm&&y<h*1.1){intro.style.transform=`translate3d(0,${-y*.26}px,0)`;home.style.opacity=Math.max(.25,1-y/h*.75)}
  if(!calm)$$('main h2').forEach(e=>{const y=e.getBoundingClientRect().top;if(y>-300&&y<h+200)e.style.setProperty('--g',((y/h-.12)*70).toFixed(1))})
  let now='';for(const s of secs)if(document.getElementById(s).getBoundingClientRect().top<h*.42)now=s
- if(lock&&now===lock)lock='';const a=lock||now;if(a!==act){act=a;shapeNow=a||'about';$$('aside nav a').forEach(x=>{const on=x.hash.slice(1)===a;x.classList.toggle('on',on);on?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current')})}see()}
+ if(lock&&now===lock)lock='';const a=lock||now;if(a!==act){act=a;shapeNow=a||'about';$$('aside nav a').forEach(x=>{const on=x.hash.slice(1)===a;x.classList.toggle('on',on);on?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current')})}}
 const go=id=>{const e=document.getElementById(id);if(!e)return;lock=id==='home'?'':id;place();const off=id==='home'||id==='contact'?0:innerWidth<=860?-76:-innerHeight*.12,y=id==='home'?0:e.getBoundingClientRect().top+scrollY+off
  lenis?lenis.scrollTo(y,{duration:1.5,easing:t=>t<.5?8*t**4:1-((-2*t+2)**4)/2}):scrollTo(0,y);setTimeout(()=>lock='',2000);try{history.replaceState(null,'','#'+id)}catch{}}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(a.hash.slice(1))}})
