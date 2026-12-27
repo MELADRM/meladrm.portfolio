@@ -4,6 +4,9 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
 let mx=0,my=0,shapeNow='about'
 let hold=()=>{}
+const touch=matchMedia('(hover:none)').matches,phone=()=>innerWidth<=860
+let vh=innerHeight,vw=innerWidth
+addEventListener('resize',()=>{if(!touch||innerWidth!==vw){vh=innerHeight;vw=innerWidth}})
 const vis={},loops=[]   // vis: which project demos are open and on screen. loops: run every frame
 
 /* ---------- put the information from content.js on the page ---------- */
@@ -37,7 +40,7 @@ const deck=$('.deck'),cs=$$('.cd'),num=$('.cnt');let c=0,x0=null,dx=0,moved=fals
 const draw=()=>{cs.forEach((q,i)=>{let o=((i-c)%n+n)%n;if(o>n/2)o-=n;const f=o+dx/620,a=Math.abs(f),near=Math.abs(o)<2;q.style.transform=`translateX(${f*47}%) translateZ(${-a*200}px) rotateY(${f*-25}deg)`;q.style.opacity=near?1:0;q.style.visibility=near?'':'hidden';q.style.filter=o?'brightness(.7)':'';q.style.zIndex=9-Math.abs(o);q.tabIndex=o?-1:0;q.setAttribute('aria-hidden',!!o)});num.textContent=`${c+1} / ${n}`}
 const to=i=>{c=((i%n)+n)%n;draw()}
 // every card is as tall as the longest one needs, so no text is ever cut
-const size=()=>{const w=cs[0].offsetWidth;if(!w)return;deck.style.height=Math.ceil(Math.max(...cs.map(q=>$('.tx',q).offsetHeight))+Math.max(165,Math.min(w*.62,innerHeight*.36)))+'px'}
+const size=()=>{const w=cs[0].offsetWidth;if(!w)return;deck.style.height=Math.ceil(Math.max(...cs.map(q=>$('.tx',q).offsetHeight))+Math.max(165,Math.min(w*.62,vh*.36)))+'px'}
 new ResizeObserver(size).observe(deck);document.fonts&&document.fonts.ready.then(size);addEventListener('resize',size)
 $$('.nv .ar').forEach((b,i)=>b.onclick=()=>to(c+(i?1:-1)))
 deck.addEventListener('pointerdown',v=>{if(v.button||!v.isPrimary)return;x0=v.clientX;dx=0;moved=false});deck.addEventListener('dragstart',v=>v.preventDefault())
@@ -169,22 +172,24 @@ loops.push(t=>{if(!cv.clientWidth||scrollY<innerHeight*.3||cv.getBoundingClientR
  to.e.forEach((e,i)=>{if(i%17)return;const f=(t*.6+i*.137)%1,p=P[e[0]],q=P[e[1]];g.fillStyle=css([255,255,255],.85*k);g.beginPath();g.arc(p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f,R*.014,0,7);g.fill()})})}
 
 /* ---------- soft scrolling, curved edges and the menu ---------- */
-const lenis=!calm&&self.Lenis?new Lenis({lerp:.085,wheelMultiplier:.95}):null
+const lenis=!calm&&!touch&&self.Lenis?new Lenis({lerp:.085,wheelMultiplier:.95}):null
 const secs=['about','experience','education','projects','skills','contact'];hold=on=>{document.documentElement.classList.toggle('held',on);lenis&&(on?lenis.stop():lenis.start())}
 let act=null,lock=''
 const home=$('#home'),intro=$('.intro'),sys=$('#art');let tx=0,ty=0
-const place=()=>{const h=innerHeight,y=scrollY
- $$('[data-c]').forEach(e=>{const p=e.parentElement,k=Math.max(0,Math.min(1,p.getBoundingClientRect().top/h));p.style.setProperty('--k',calm?0:Math.sin(k*Math.PI).toFixed(4));p.style.setProperty('--m',calm?0:k.toFixed(4))})
- if(!calm&&y<h*1.1){intro.style.transform=`translate3d(0,${-y*.26}px,0)`;home.style.opacity=Math.max(.25,1-y/h*.75)}
- if(!calm)$$('main h2').forEach(e=>{const y=e.getBoundingClientRect().top;if(y>-300&&y<h+200)e.style.setProperty('--g',((y/h-.12)*70).toFixed(1))})
+const bar=$('aside'),menu=$('aside nav'),sheet=$('.sheet'),put=(e,k,v)=>{if(e.style.getPropertyValue(k)!==v)e.style.setProperty(k,v)}
+const place=()=>{const h=vh,y=scrollY,still=calm||touch||phone()
+ bar.classList.toggle('show',sheet.getBoundingClientRect().top<=40)
+ $$('[data-c]').forEach(e=>{const p=e.parentElement,k=Math.max(0,Math.min(1,p.getBoundingClientRect().top/h));put(p,'--k',calm?'0':Math.sin(k*Math.PI).toFixed(3));put(p,'--m',still?'0':k.toFixed(3))})
+ if(!still&&y<h*1.1){intro.style.transform=`translate3d(0,${-y*.26}px,0)`;home.style.opacity=Math.max(.25,1-y/h*.75)}
+ if(!still)$$('main h2').forEach(e=>{const y=e.getBoundingClientRect().top;if(y>-300&&y<h+200)e.style.setProperty('--g',((y/h-.12)*70).toFixed(1))})
  let now='';for(const s of secs)if(document.getElementById(s).getBoundingClientRect().top<h*.42)now=s
- if(lock&&now===lock)lock='';const a=lock||now;if(a!==act){act=a;shapeNow=a||'about';$$('aside nav a').forEach(x=>{const on=x.hash.slice(1)===a;x.classList.toggle('on',on);on?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current')})}}
+ if(lock&&now===lock)lock='';const a=lock||now;if(a!==act){act=a;if(phone()){const l=$(`aside nav a[href="#${a}"]`);menu.scrollTo({left:l?l.offsetLeft-(menu.clientWidth-l.offsetWidth)/2:0,behavior:calm?'auto':'smooth'})}shapeNow=a||'about';$$('aside nav a').forEach(x=>{const on=x.hash.slice(1)===a;x.classList.toggle('on',on);on?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current')})}}
 const go=id=>{const e=document.getElementById(id);if(!e)return;lock=id==='home'?'':id;place();const off=id==='home'||id==='contact'?0:innerWidth<=860?-76:-innerHeight*.12,y=id==='home'?0:e.getBoundingClientRect().top+scrollY+off
- lenis?lenis.scrollTo(y,{duration:1.5,easing:t=>t<.5?8*t**4:1-((-2*t+2)**4)/2}):scrollTo(0,y);setTimeout(()=>lock='',2000);try{history.replaceState(null,'','#'+id)}catch{}}
+ lenis?lenis.scrollTo(y,{duration:1.5,easing:t=>t<.5?8*t**4:1-((-2*t+2)**4)/2}):scrollTo({top:y,behavior:calm?'auto':'smooth'});setTimeout(()=>lock='',2000);try{history.replaceState(null,'','#'+id)}catch{}}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(a.hash.slice(1))}})
 if(!calm&&self.IntersectionObserver){const w=$('#term');w.classList.add('wait');const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();w.classList.remove('wait');w.classList.add('go')}},{threshold:.45});io.observe(w)}
 addEventListener('hashchange',()=>go(location.hash.slice(1)))
-if(!calm){addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5}});loops.push(()=>{if(scrollY>innerHeight)return;mx+=(tx-mx)*.05;my+=(ty-my)*.05;sys.style.transform=`translate3d(0,${-scrollY*.18}px,0)`})}
+if(!calm&&!touch){addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5}});loops.push(()=>{if(scrollY>innerHeight)return;mx+=(tx-mx)*.05;my+=(ty-my)*.05;sys.style.transform=`translate3d(0,${-scrollY*.18}px,0)`})}
 addEventListener('scroll',place,{passive:true});addEventListener('resize',place);place()
 if(location.hash.length>1)requestAnimationFrame(()=>go(location.hash.slice(1)))
 const tick=()=>{if(document.hidden)return;const t=performance.now()/1000;loops.forEach(f=>f(t))}
